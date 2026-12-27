@@ -3,7 +3,7 @@ const until=async(f,ms,n)=>{const t=Date.now();while(Date.now()-t<ms){const v=f(
 const S=window.__s={i,step:'start',err:null};
 const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const near=(txt)=>{const t=[...document.querySelectorAll('*')].filter(e=>e.children.length==0&&e.textContent.trim()==txt).pop();if(!t)return null;let p=t;for(let k=0;k<6;k++){p=p.parentElement;const s=p.querySelector('.Switch__content');if(s)return s}};
-const boxOf=txt=>[...document.querySelectorAll('label.Checkbox__root')].find(l=>l.textContent.trim().startsWith(txt));
+const boxOf=txt=>[...document.querySelectorAll('label.Checkbox__root')].find(l=>{const c=l.closest('.text-container');return c&&c.textContent.trim().startsWith(txt)});
 try{
  const q=(await(await fetch('https://omarabouelatta5-tech.github.io/khaam-sinai-media/jan27/q.json')).json())[i]; S.date=q.date;
  const b=await(await fetch(q.url)).blob(); if(b.type.indexOf('video')<0||b.size<100000)throw new Error('bad blob');
@@ -30,7 +30,7 @@ try{
  S.step='disclose';
  const more=[...document.querySelectorAll('*')].filter(e=>e.children.length<=1&&e.textContent.trim()=='Show more').pop();if(more)more.click();await w(800);
  const sw=near('Disclose post content');if(sw.getAttribute('aria-checked')!='true'){(sw.querySelector('input')||sw).click();await w(800)}
- const yb=boxOf('Your brand');if(yb.dataset.checked!='true'){yb.click();await w(500)}
+ const yb=await until(()=>boxOf('Your brand'),6000,'brand');if(yb.dataset.checked!='true'){yb.click();await w(500)}
  S.step='verify';
  const norm=s=>s.replace(/\s+/g,'');
  const chk={date:dt.innerText.trim(),time:tm.innerText.trim(),cap:norm(ed.innerText)==norm(q.cap),brand:boxOf('Your brand').dataset.checked,other:boxOf('Branded content').dataset.checked,vis:/Everyone/.test(document.body.innerText)};
