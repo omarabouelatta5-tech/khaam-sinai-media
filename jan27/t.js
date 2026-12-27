@@ -1,3 +1,4 @@
+const stop=typeof window.__stop!='undefined'&&window.__stop;
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,ms,n)=>{const t=Date.now();while(Date.now()-t<ms){const v=f();if(v)return v;await w(300)}throw new Error('timeout '+n)};
 const S=window.__s={i,step:'start',err:null};
@@ -31,12 +32,19 @@ try{
  const more=[...document.querySelectorAll('*')].filter(e=>e.children.length<=1&&e.textContent.trim()=='Show more').pop();if(more)more.click();await w(800);
  const sw=near('Disclose post content');if(sw.getAttribute('aria-checked')!='true'){(sw.querySelector('input')||sw).click();await w(800)}
  const yb=await until(()=>boxOf('Your brand'),6000,'brand');if(yb.dataset.checked!='true'){yb.click();await w(500)}
+ S.step='cover';
+ if(q.cover){const cb=await(await fetch(q.cover)).blob();const co=await until(()=>document.querySelector('.cover-container img'),20000,'cimg');S.c0=co.src.slice(-40);
+ document.querySelector('.edit-container').click();const ci=await until(()=>document.querySelector('input[type=file][accept*=image]'),10000,'cinput');await w(1500);
+ const cd=new DataTransfer();cd.items.add(new File([cb],'cover.jpg',{type:'image/jpeg'}));ci.files=cd.files;ci.dispatchEvent(new Event('change',{bubbles:true}));await w(3500);
+ if(stop)return;
+ [...document.querySelectorAll('[role=dialog] button,.Dialog__content button')].find(b=>b.textContent.trim()=='Save').click();
+ await until(()=>!document.querySelector('.Dialog__content'),25000,'csave');await w(1500);S.c1=document.querySelector('.cover-container img').src.slice(-40);S.cov=S.c0!=S.c1}
  S.step='verify';
  const norm=s=>s.replace(/\s+/g,'');
  const chk={date:dt.innerText.trim(),time:tm.innerText.trim(),cap:norm(ed.innerText)==norm(q.cap),brand:boxOf('Your brand').dataset.checked,other:boxOf('Branded content').dataset.checked,vis:/Everyone/.test(document.body.innerText)};
  S.chk=chk;
  const want=M[m-1].slice(0,3)+' '+D+', '+Y;
- S.ok=chk.date==want&&chk.time=='22:30'&&chk.cap&&chk.brand=='true'&&chk.other!='true';
+ S.ok=chk.date==want&&chk.time=='22:30'&&chk.cap&&chk.brand=='true'&&chk.other!='true'&&(!q.cover||S.cov);
  const btn=document.querySelector('[data-e2e=post_video_button]');S.btn=btn.innerText+'|'+btn.disabled;
  S.step='ready';
  if(go&&S.ok){btn.click();S.step='clicked';await until(()=>!/upload/.test(location.pathname)||/Continue to post|Post now|Are you sure/i.test(document.body.innerText),30000,'after');S.step='done';S.loc=location.pathname;}
