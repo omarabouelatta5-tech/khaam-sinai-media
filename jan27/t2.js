@@ -35,10 +35,11 @@ try{
  S.step='cover';
  if(q.cover){const cb=await(await fetch(q.cover)).blob();const co=await until(()=>document.querySelector('.cover-container img'),20000,'cimg');S.c0=co.src.slice(-40);
  document.querySelector('.edit-container').click();const ci=await until(()=>document.querySelector('input[type=file][accept*=image]'),10000,'cinput');await w(1500);
- const cd=new DataTransfer();cd.items.add(new File([cb],'cover.jpg',{type:'image/jpeg'}));ci.files=cd.files;ci.dispatchEvent(new Event('change',{bubbles:true}));await w(3500);
+ const cd=new DataTransfer();cd.items.add(new File([cb],'cover.jpg',{type:'image/jpeg'}));ci.files=cd.files;ci.dispatchEvent(new Event('change',{bubbles:true}));await w(8000);
  if(stop)return;
  [...document.querySelectorAll('[role=dialog] button,.Dialog__content button')].find(b=>b.textContent.trim()=='Save').click();
- await until(()=>!document.querySelector('.Dialog__content'),25000,'csave');await w(1500);S.c1=document.querySelector('.cover-container img').src.slice(-40);S.cov=S.c0!=S.c1}
+ await until(()=>!document.querySelector('.Dialog__content'),25000,'csave');await w(1500);S.c1=document.querySelector('.cover-container img').src.slice(-40);S.cov=S.c0!=S.c1;
+ try{const bm=await createImageBitmap(await(await fetch(document.querySelector('.cover-container img').src)).blob());const cv=document.createElement('canvas');cv.width=30;cv.height=40;const g=cv.getContext('2d');g.drawImage(bm,0,0,30,40);const px=g.getImageData(0,0,30,40).data;let a=0,b2=0,n=0;for(let k=0;k<px.length;k+=4){const v=(px[k]+px[k+1]+px[k+2])/3;a+=v;b2+=v*v;n++}S.sd=Math.round(Math.sqrt(b2/n-(a/n)**2));if(S.sd<6)S.cov=false}catch(e){S.sd='x '+e}}
  S.step='verify';
  const norm=s=>s.replace(/\s+/g,'');
  const chk={date:dt.innerText.trim(),time:tm.innerText.trim(),cap:norm(ed.innerText)==norm(q.cap),brand:boxOf('Your brand').dataset.checked,other:boxOf('Branded content').dataset.checked,vis:/Everyone/.test(document.body.innerText)};
