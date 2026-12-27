@@ -14,9 +14,11 @@ try{
  await until(()=>/Uploaded/.test(document.body.innerText),90000,'uploaded');
  const ed=await until(()=>document.querySelector('.public-DraftEditor-content'),20000,'editor');
  await w(2500); S.step='caption';
- ed.focus();document.execCommand('selectAll');await w(400);
+ const nz=x=>x.replace(/\s+/g,'');
+ for(let k=0;k<5;k++){const e2=document.querySelector('.public-DraftEditor-content');e2.focus();await w(300);const r=document.createRange();r.selectNodeContents(e2);const se=getSelection();se.removeAllRanges();se.addRange(r);document.dispatchEvent(new Event('selectionchange'));await w(1200);
  const c=new DataTransfer();c.setData('text/plain',q.cap);
- ed.dispatchEvent(new ClipboardEvent('paste',{clipboardData:c,bubbles:true,cancelable:true}));await w(1500);
+ e2.dispatchEvent(new ClipboardEvent('paste',{clipboardData:c,bubbles:true,cancelable:true}));await w(2000);S.tries=k+1;
+ if(nz(document.querySelector('.public-DraftEditor-content').innerText)==nz(q.cap))break;}
  S.step='schedule';
  document.querySelector('input[value=schedule]').click();
  const dt=await until(()=>document.querySelector('[aria-label="Select date"]'),8000,'date');
@@ -42,7 +44,7 @@ try{
  try{const bm=await createImageBitmap(await(await fetch(document.querySelector('.cover-container img').src)).blob());const cv=document.createElement('canvas');cv.width=30;cv.height=40;const g=cv.getContext('2d');g.drawImage(bm,0,0,30,40);const px=g.getImageData(0,0,30,40).data;let a=0,b2=0,n=0;for(let k=0;k<px.length;k+=4){const v=(px[k]+px[k+1]+px[k+2])/3;a+=v;b2+=v*v;n++}S.sd=Math.round(Math.sqrt(b2/n-(a/n)**2));if(S.sd<6)S.cov=false}catch(e){S.sd='x '+e}}
  S.step='verify';
  const norm=s=>s.replace(/\s+/g,'');
- const chk={date:dt.innerText.trim(),time:tm.innerText.trim(),cap:norm(ed.innerText)==norm(q.cap),brand:boxOf('Your brand').dataset.checked,other:boxOf('Branded content').dataset.checked,vis:/Everyone/.test(document.body.innerText)};
+ const chk={date:dt.innerText.trim(),time:tm.innerText.trim(),cap:norm(document.querySelector('.public-DraftEditor-content').innerText)==norm(q.cap),brand:boxOf('Your brand').dataset.checked,other:boxOf('Branded content').dataset.checked,vis:/Everyone/.test(document.body.innerText)};
  S.chk=chk;
  const want=M[m-1].slice(0,3)+' '+D+', '+Y;
  S.ok=chk.date==want&&chk.time=='22:30'&&chk.cap&&chk.brand=='true'&&chk.other!='true'&&(!q.cover||S.cov);
